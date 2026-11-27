@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUDIT AI — Firma Jurídica · Auditoría, RAG y LFT / CPEUM</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+  <style>
+    :root {
+      --navy-950: #080e1a;
+      --navy-900: #0f172a;
+      --navy-800: #162238;
+      --navy-700: #1e3a8a;
+      --navy-600: #2563eb;
+
+      --gold-600: #b45309;
+      --gold-500: #d97706;
+      --gold-100: #fef3c7;
+      --gold-50:  #fffbeb;
+
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50:  #f8fafc;
+      --ivory:     #fcfbf8;
+      --white:     #ffffff;
+
+      --risk-high-bg: #fef2f2;
+      --risk-high-border: #dc2626;
+      --risk-high-text: #991b1b;
+
+      --risk-med-bg: #fffbeb;
+      --risk-med-border: #d97706;
+      --risk-med-text: #92400e;
+
+      --risk-low-bg: #f0fdf4;
+      --risk-low-border: #15803d;
+      --risk-low-text: #166534;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 20px 40px rgba(8, 14, 26, 0.22);
+      --transition: all 0.2s ease;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--ivory);
+      color: var(--slate-800);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif-title {
+      font-family: 'Newsreader', Georgia, "Times New Roman", serif;
+      letter-spacing: -0.01em;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= ENCABEZADO ================= */
+    header {
+      background: var(--navy-900);
+      color: var(--white);
+      padding: 12px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--gold-500);
+      gap: 12px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 14px; }
+
+    .brand-seal {
+      width: 36px; height: 36px; border-radius: 6px;
+      background: var(--navy-800);
+      border: 1px solid rgba(217, 119, 6, 0.55);
+      color: #fde68a; display: grid; place-items: center;
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 700; font-size: 1.05rem;
+    }
+
+    .brand-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.25rem; font-weight: 700; color: var(--white);
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem; text-transform: uppercase;
+      letter-spacing: 0.1em; color: #fcd34d; font-weight: 600;
+      border-left: 1px solid rgba(255, 255, 255, 0.18); padding-left: 12px;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    .user-pill {
+      display: flex; align-items: center; gap: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 0.78rem; color: #e2e8f0;
+    }
+
+    /* ================= BOTONES ================= */
+    .btn {
+      background: var(--navy-900); color: var(--white);
+      border: 1px solid var(--navy-900); padding: 9px 14px;
+      border-radius: var(--radius-sm); font-weight: 600;
+      font-size: 0.82rem; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 7px;
+      transition: var(--transition);
+    }
+    .btn:hover:not(:disabled) { background: var(--navy-800); border-color: var(--gold-500); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold { background: var(--gold-600); border-color: var(--gold-600); color: var(--white); }
+    .btn-gold:hover:not(:disabled) { background: #92400e; border-color: #92400e; }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 6px 11px; font-size: 0.76rem; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06); color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); border-color: rgba(253, 211, 77, 0.5); }
+    .btn-secondary { background: var(--white); color: var(--slate-800); border: 1px solid var(--slate-200); }
+    .btn-secondary:hover:not(:disabled) { background: var(--slate-100); border-color: #cbd5e1; }
+    .btn-danger-soft {
+      background: transparent; color: var(--slate-400); border: none;
+      padding: 4px 7px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;
+    }
+    .btn-danger-soft:hover { color: var(--risk-high-text); background: var(--risk-high-bg); }
+
+    /* ================= LAYOUT ================= */
+    .app-container { display: flex; flex: 1; overflow: hidden; }
+
+    aside {
+      width: 340px; background: var(--white); border-right: 1px solid var(--slate-200);
+      display: flex; flex-direction: column; padding: 18px; gap: 14px;
+      overflow-y: auto; flex-shrink: 0;
+    }
+
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .section-title {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+      color: var(--slate-500); letter-spacing: 0.09em;
+    }
+
+    .upload-box {
+      border: 1px dashed #cbd5e1; border-radius: var(--radius-md);
+      padding: 14px; text-align: center; background: var(--ivory);
+      cursor: pointer; transition: var(--transition);
+    }
+    .upload-box:hover, .upload-box.dragover { border-color: var(--gold-600); background: var(--gold-50); }
+    .upload-box input { display: none; }
+
+    .vault-box {
+      border: 1px solid var(--slate-200); border-radius: var(--radius-sm);
+      background: var(--ivory); padding: 10px 12px;
+    }
+    .vault-list {
+      display: flex; flex-direction: column; gap: 7px;
+      max-height: 145px; overflow-y: auto; margin-top: 8px;
+    }
+    .vault-item {
+      border: 1px solid var(--slate-200); background: var(--white);
+      border-radius: var(--radius-sm); padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; cursor: pointer; transition: var(--transition);
+    }
+    .vault-item:hover { border-color: #cbd5e1; }
+    .vault-item.active { border-color: var(--gold-600); background: var(--gold-50); }
+    .vault-meta { min-width: 0; flex: 1; }
+    .vault-name {
+      font-size: 0.8rem; font-weight: 600; color: var(--slate-800);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .vault-sub { font-size: 0.7rem; color: var(--slate-500); display: flex; gap: 6px; margin-top: 2px; }
+    .ext-badge {
+      background: var(--slate-100); border: 1px solid var(--slate-200);
+      color: var(--navy-900); font-weight: 700; font-size: 0.62rem;
+      padding: 1px 5px; border-radius: 3px; text-transform: uppercase;
+    }
+
+    .doc-info {
+      background: var(--ivory); border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm); padding: 11px 13px; font-size: 0.81rem;
+    }
+    .doc-info-row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .doc-info-row:last-child { margin-bottom: 0; }
+    .doc-info-row strong {
+      text-align: right; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; max-width: 185px;
+    }
+
+    .legal-notice-box {
+      background: var(--gold-50); border: 1px solid #fde68a;
+      border-left: 3px solid var(--gold-600); color: var(--slate-700);
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      font-size: 0.74rem; line-height: 1.42; margin-top: auto;
+    }
+
+    main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--ivory); }
+
+    /* ================= PESTAÑAS ================= */
+    .tabs {
+      display: flex; background: var(--white); border-bottom: 1px solid var(--slate-200);
+      padding: 0 24px; gap: 6px; overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 13px 15px; border: none; background: none; font-weight: 600;
+      font-size: 0.84rem; color: var(--slate-500); cursor: pointer;
+      border-bottom: 2.5px solid transparent; transition: var(--transition); white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--navy-900); }
+    .tab-btn.active { color: var(--navy-900); border-bottom-color: var(--gold-600); }
+
+    .tab-content { flex: 1; overflow-y: auto; padding: 22px 24px; display: none; }
+    .tab-content.active { display: block; animation: fadeUp 0.25s ease; }
+
+    /* Barra de métricas ejecutivas */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .kpi-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--slate-500);
+      margin-bottom: 5px;
+    }
+
+    .kpi-value {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .dashboard-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: start; }
+
+    .card {
+      background: var(--white); border-radius: var(--radius-md);
+      border: 1px solid var(--slate-200); box-shadow: var(--shadow-xs);
+      padding: 20px; margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--slate-100);
+      gap: 10px; flex-wrap: wrap;
+    }
+    .card-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.14rem; font-weight: 700; color: var(--navy-900);
+    }
+    .badge-pill {
+      background: var(--slate-100); color: var(--slate-700);
+      border: 1px solid var(--slate-200); padding: 3px 10px;
+      border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 14px;
+      color: var(--slate-500);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      background: var(--ivory);
+      border: 1px dashed var(--slate-200);
+      border-radius: var(--radius-sm);
+    }
+
+    .risk-item { padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 10px; border-left: 3.5px solid; }
+    .risk-high { background: var(--risk-high-bg); border-left-color: var(--risk-high-border); color: var(--risk-high-text); }
+    .risk-med { background: var(--risk-med-bg); border-left-color: var(--risk-med-border); color: var(--risk-med-text); }
+    .risk-low { background: var(--risk-low-bg); border-left-color: var(--risk-low-border); color: var(--risk-low-text); }
+    .risk-header { font-weight: 700; font-size: 0.88rem; margin-bottom: 3px; }
+    .risk-snippet {
+      font-size: 0.79rem; background: rgba(255, 255, 255, 0.78);
+      padding: 6px 9px; border-radius: 4px; margin-top: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--slate-700);
+    }
+
+    .law-card {
+      border: 1px solid var(--slate-200); border-radius: var(--radius-sm);
+      padding: 15px 16px; margin-bottom: 12px; background: var(--ivory);
+    }
+    .law-card-top {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .law-topic {
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 700; font-size: 1rem; color: var(--navy-900);
+    }
+    .law-cite {
+      font-size: 0.74rem; font-weight: 700; color: var(--gold-600);
+      background: var(--gold-50); border: 1px solid #fde68a;
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .law-status-high {
+      font-size: 0.73rem; font-weight: 700; padding: 3px 9px;
+      border-radius: 999px; background: var(--risk-high-bg); color: var(--risk-high-text);
+    }
+    .law-status-med {
+      font-size: 0.73rem; font-weight: 700; padding: 3px 9px;
+      border-radius: 999px; background: var(--risk-med-bg); color: var(--risk-med-text);
+    }
+    .law-status-info {
+      font-size: 0.73rem; font-weight: 700; padding: 3px 9px;
+      border-radius: 999px; background: var(--slate-100); color: var(--navy-900);
+    }
+    .law-body { font-size: 0.85rem; color: var(--slate-700); line-height: 1.55; }
+    .law-notice {
+      background: var(--ivory); border: 1px solid var(--slate-200);
+      border-left: 3px solid var(--navy-900); color: var(--slate-700);
+      padding: 12px 14px; border-radius: var(--radius-sm);
+      font-size: 0.81rem; line-height: 1.5; margin-bottom: 16px;
+    }
+
+    .clause-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .clause-box { background: var(--ivory); border: 1px solid var(--slate-200); border-radius: var(--radius-sm); padding: 14px; }
+    .clause-label {
+      font-size: 0.7rem; font-weight: 700; color: var(--gold-600);
+      text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 5px;
+    }
+    .clause-val { font-size: 0.89rem; color: var(--slate-800); line-height: 1.48; }
+
+    /* Chat Jurídico RAG */
+    .chat-container {
+      display: flex; flex-direction: column; height: calc(100vh - 172px);
+      min-height: 440px; background: var(--white); border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md); overflow: hidden;
+    }
+    .quick-prompts {
+      display: flex; gap: 7px; flex-wrap: wrap;
+      padding: 10px 18px; background: var(--ivory);
+      border-bottom: 1px solid var(--slate-100);
+    }
+    .chip-btn {
+      background: var(--white); border: 1px solid var(--slate-200);
+      color: var(--slate-700); font-size: 0.74rem; font-weight: 500;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer;
+      transition: var(--transition);
+    }
+    .chip-btn:hover { border-color: var(--gold-600); color: var(--navy-900); background: var(--gold-50); }
+
+    .chat-messages { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .message { max-width: 82%; padding: 12px 15px; border-radius: 10px; font-size: 0.88rem; line-height: 1.52; }
+    .message-user { align-self: flex-end; background: var(--navy-900); color: var(--white); }
+    .message-ai {
+      align-self: flex-start; background: var(--ivory); color: var(--slate-800);
+      border: 1px solid var(--slate-200);
+    }
+    .citation {
+      margin-top: 8px; padding: 6px 10px; background: var(--white);
+      border-left: 3px solid var(--gold-600); border-radius: 3px;
+      font-size: 0.77rem; color: var(--slate-600);
+    }
+    .chat-input-row {
+      padding: 14px 16px; border-top: 1px solid var(--slate-200);
+      display: flex; gap: 10px; background: var(--ivory);
+    }
+    .input-control {
+      width: 100%; padding: 10px 13px; border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm); font-size: 0.88rem; color: var(--slate-800);
+      background: var(--white); outline: none;
+    }
+    .input-control:focus { border-color: var(--gold-600); box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12); }
+
+    .doc-viewer {
+      background: var(--ivory); border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm); padding: 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.83rem; line-height: 1.65; white-space: pre-wrap;
+      max-height: calc(100vh - 245px); overflow-y: auto; color: var(--slate-800);
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--navy-900);
+      color: var(--white); border-left: 3px solid var(--gold-500);
+      padding: 10px 16px; border-radius: var(--radius-sm);
+      font-size: 0.83rem; font-weight: 500; box-shadow: var(--shadow-lg);
+      opacity: 0; transform: translateY(10px); transition: var(--transition);
+      pointer-events: none; z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(8, 14, 26, 0.58);
+      backdrop-filter: blur(2px); display: none; justify-content: center;
+      align-items: center; z-index: 150; padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--white); padding: 24px; border-radius: var(--radius-md);
+      width: 440px; max-width: 100%; box-shadow: var(--shadow-lg);
+      border: 1px solid var(--slate-200); border-top: 3px solid var(--gold-600);
+    }
+
+    .auth-switch {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--slate-100); padding: 4px;
+      border-radius: var(--radius-sm); margin: 14px 0 16px;
+    }
+    .auth-switch button {
+      border: none; background: transparent; padding: 7px;
+      font-size: 0.82rem; font-weight: 600; color: var(--slate-600);
+      border-radius: 5px; cursor: pointer;
+    }
+    .auth-switch button.active { background: var(--white); color: var(--navy-900); box-shadow: var(--shadow-xs); }
+
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 0.77rem; font-weight: 600; color: var(--slate-700); margin-bottom: 5px; }
+    .auth-error {
+      background: var(--risk-high-bg); color: var(--risk-high-text);
+      border: 1px solid #fecaca; padding: 8px 11px;
+      border-radius: var(--radius-sm); font-size: 0.8rem; margin-bottom: 12px; display: none;
+    }
+    .demo-row {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--slate-100);
+      font-size: 0.75rem; color: var(--slate-500);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .link-btn {
+      background: none; border: none; color: var(--gold-600);
+      font-weight: 600; font-size: 0.75rem; cursor: pointer; text-decoration: underline;
+    }
+
+    @media (max-width: 1050px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 900px) {
+      body.in-app #appView { height: auto; overflow: visible; }
+      .app-container { flex-direction: column; overflow: visible; }
+      aside { width: 100%; border-right: none; border-bottom: 1px solid var(--slate-200); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      main { overflow: visible; }
+      .brand-subtitle { display: none; }
+    }
+
+    @media print {
+      aside, header, .tabs, .chat-input-row, .quick-prompts, .btn, .legal-notice-box, .toast { display: none !important; }
+      body, main, .tab-content { height: auto !important; overflow: visible !important; background: #fff !important; }
+      .tab-content { display: block !important; }
+      .card, .kpi-card { border: none !important; box-shadow: none !important; }
+    }
+
+
+    /* ===== Observaciones interactivas y comparación con el mínimo legal ===== */
+    .risk-link { cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
+    .risk-link:hover { transform: translateX(4px); box-shadow: 0 6px 16px rgba(15,23,42,.1); }
+    .risk-link:focus-visible { outline: 2px solid var(--gold-500); outline-offset: 2px; }
+    .risk-go { margin-top: 8px; font-size: .76rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    .doc-viewer { position: relative; }
+    .viewer-split { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .compare-box { display: none; position: sticky; top: 0; z-index: 5; background: var(--white); border: 1px solid var(--slate-200); border-top: 3px solid var(--gold-600); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; box-shadow: 0 12px 30px rgba(15,23,42,.14); max-height: 48vh; overflow-y: auto; }
+    .compare-box.open { display: block; animation: cmpIn .3s ease; }
+    @keyframes cmpIn { from { opacity: 0; transform: translateY(-6px); } }
+    .cmp-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+    .cmp-level { font-size: .7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .cmp-level.hi { background: var(--risk-high-bg); color: var(--risk-high-text); }
+    .cmp-level.md { background: var(--risk-med-bg); color: var(--risk-med-text); }
+    .cmp-title { font-family: 'Newsreader', Georgia, serif; font-size: 1.15rem; font-weight: 700; color: var(--navy-900); margin-top: 6px; }
+    .cmp-x { background: none; border: 0; font-size: 1.5rem; line-height: 1; color: var(--slate-500); cursor: pointer; padding: 0 4px; }
+    .cmp-x:hover { color: var(--navy-900); }
+    .cmp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cmp-col { border-radius: var(--radius-sm); padding: 12px 14px; font-size: .84rem; line-height: 1.6; }
+    .cmp-col.doc { background: var(--risk-high-bg); border-left: 3px solid var(--risk-high-border); }
+    .cmp-col.law { background: var(--gold-50, #fffbeb); border-left: 3px solid var(--gold-600); }
+    .cmp-label { font-size: .7rem; font-weight: 700; color: var(--slate-600); margin-bottom: 6px; }
+    .cmp-col blockquote { font-style: italic; color: var(--slate-800); }
+    .cmp-cite { display: inline-block; font-size: .72rem; font-weight: 700; color: var(--gold-600); margin-bottom: 6px; }
+    .cmp-gap { margin-top: 12px; padding: 12px 14px; background: var(--navy-900); color: #e2e8f0; border-radius: var(--radius-sm); font-size: .84rem; line-height: 1.6; }
+    .cmp-gap strong { display: block; color: #fde68a; font-size: .72rem; margin-bottom: 4px; }
+    .cmp-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .cmp-nav { display: flex; align-items: center; gap: 10px; font-size: .78rem; color: var(--slate-600); }
+    .cmp-note { margin-top: 12px; font-size: .72rem; line-height: 1.5; color: var(--slate-500); }
+    .clause-mark { border-radius: 3px; padding: 2px 0; color: inherit; animation: markPulse 1.4s ease-out 1; }
+    .clause-mark.hi { background: #fecaca; box-shadow: 0 0 0 3px #fecaca; }
+    .clause-mark.md { background: #fde68a; box-shadow: 0 0 0 3px #fde68a; }
+    @keyframes markPulse { from { box-shadow: 0 0 0 0 rgba(217,119,6,.7); } to { box-shadow: 0 0 0 12px rgba(217,119,6,0); } }
+    @media (min-width: 1100px) {
+      .viewer-split.has-cmp { grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
+      .viewer-split.has-cmp .compare-box { order: 2; max-height: calc(100vh - 210px); margin-bottom: 0; }
+      .viewer-split.has-cmp .card { order: 1; }
+      .viewer-split.has-cmp .cmp-cols { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) { .cmp-cols { grid-template-columns: 1fr; } }
+    @media print { .compare-box { display: none !important; } }
+
+    /* ===== Modo nube (Firebase) ===== */
+    body.cloud .demo-row { display: none; }
+
+    /* ================= LANDING ================= */
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    #appView { display: none; }
+    body.in-app #appView { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body.in-app #landing { display: none; }
+    #landing { background: var(--ivory); color: var(--slate-800); }
+    #landing a { color: inherit; text-decoration: none; }
+    #landing :focus-visible { outline: 2px solid var(--gold-500); outline-offset: 3px; }
+    .lp-wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    .lp-ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+    .lp-btn { font: 600 .9rem 'Inter', sans-serif; border-radius: 8px; padding: 12px 20px; border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .2s ease, background .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .lp-btn:hover { transform: translateY(-2px); }
+    .lp-gold { background: var(--gold-500); color: #fff; box-shadow: 0 6px 18px rgba(217,119,6,.32); }
+    .lp-gold:hover { background: var(--gold-600); box-shadow: 0 10px 24px rgba(217,119,6,.4); }
+    .lp-ghost { background: rgba(255,255,255,.06); color: #f1f5f9; border-color: rgba(255,255,255,.22); }
+    .lp-ghost:hover { background: rgba(255,255,255,.14); border-color: #fcd34d; }
+    .lp-sm { padding: 9px 16px; font-size: .84rem; }
+
+    .lp-nav { position: sticky; top: 0; z-index: 50; background: rgba(8,14,26,.93); backdrop-filter: blur(10px); border-bottom: 2px solid var(--gold-500); color: #fff; }
+    .lp-nav .lp-wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+    .lp-brand { display: flex; align-items: center; gap: 12px; font: 700 1.25rem 'Newsreader', Georgia, serif; }
+    .lp-links { display: flex; align-items: center; gap: 26px; font-size: .88rem; font-weight: 500; color: #cbd5e1; }
+    .lp-links a:not(.lp-btn) { position: relative; padding: 4px 0; transition: color .2s; }
+    .lp-links a:not(.lp-btn):hover { color: #fff; }
+    .lp-links a:not(.lp-btn)::after { content: ""; position: absolute; left: 0; bottom: -2px; height: 2px; width: 100%; background: var(--gold-500); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
+    .lp-links a:not(.lp-btn):hover::after { transform: scaleX(1); }
+    .lp-burger { display: none; background: none; border: 1px solid rgba(255,255,255,.2); border-radius: 8px; width: 42px; height: 42px; cursor: pointer; flex-direction: column; gap: 5px; align-items: center; justify-content: center; }
+    .lp-burger span { width: 18px; height: 2px; background: #fff; transition: transform .25s, opacity .25s; }
+    .lp-nav.open .lp-burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .lp-nav.open .lp-burger span:nth-child(2) { opacity: 0; }
+    .lp-nav.open .lp-burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .lp-hero { background: var(--navy-950); color: #fff; position: relative; overflow: hidden; padding: 88px 0 100px; }
+    .lp-hero::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, transparent 0 39px, rgba(255,255,255,.05) 39px 40px); -webkit-mask-image: linear-gradient(to right, transparent 5%, #000 85%); mask-image: linear-gradient(to right, transparent 5%, #000 85%); }
+    .lp-hero .lp-wrap { position: relative; display: grid; grid-template-columns: 1fr 1.08fr; gap: 56px; align-items: center; }
+    .lp-hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.08; font-weight: 600; color: #fff; }
+    .lp-lead { margin: 22px 0 30px; font-size: 1.05rem; line-height: 1.65; color: #cbd5e1; max-width: 520px; }
+    .lp-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .lp-fine { margin-top: 18px; font-size: .8rem; color: var(--slate-400); }
+
+    .lp-doc { background: var(--ivory); color: var(--slate-800); border-radius: 14px; box-shadow: 0 30px 70px rgba(0,0,0,.5); overflow: hidden; transform: rotate(1deg); animation: lpIn .9s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes lpIn { from { opacity: 0; transform: translateY(26px) rotate(1deg); } }
+    .lp-doc-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border-bottom: 1px solid var(--slate-200); padding: 11px 16px; font-size: .76rem; font-weight: 600; }
+    .lp-doc-bar span { color: var(--slate-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lp-clause { padding: 14px 18px; border-bottom: 1px solid var(--slate-100); }
+    .lp-clause h3 { font-size: .98rem; font-weight: 700; color: var(--navy-900); margin-bottom: 4px; }
+    .lp-clause p { font-size: .8rem; line-height: 1.6; color: var(--slate-600); }
+    .lp-hl { --c: rgba(220,38,38,.2); background: linear-gradient(var(--c), var(--c)) 0 100% / 0% 100% no-repeat; animation: lpHl .8s var(--d) forwards; border-radius: 2px; color: var(--slate-800); }
+    .lp-hl.med { --c: rgba(217,119,6,.25); }
+    @keyframes lpHl { to { background-size: 100% 100%; } }
+    .lp-flag { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; opacity: 0; transform: translateY(5px); animation: lpFlag .45s calc(var(--d) + .55s) forwards; }
+    @keyframes lpFlag { to { opacity: 1; transform: none; } }
+    .lp-tag { font-size: .7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .lp-tag.hi { background: var(--risk-high-bg); color: var(--risk-high-text); }
+    .lp-tag.md { background: var(--risk-med-bg); color: var(--risk-med-text); }
+    .lp-cite { font-size: .7rem; font-weight: 700; color: var(--gold-600); background: var(--gold-50); border: 1px solid #fde68a; padding: 2px 9px; border-radius: 999px; }
+    .lp-doc-sum { display: flex; gap: 22px; padding: 13px 18px; background: var(--navy-900); color: #e2e8f0; font-size: .78rem; opacity: 0; animation: lpFlag .5s 5s forwards; }
+    .lp-doc-sum b { font: 700 1.15rem 'Newsreader', serif; color: #fde68a; margin-right: 5px; }
+
+    .lp-sec { padding: 96px 0; }
+    .lp-alt { background: var(--white); border-top: 1px solid var(--slate-200); border-bottom: 1px solid var(--slate-200); }
+    .lp-sec h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.14; font-weight: 600; color: var(--navy-900); max-width: 760px; }
+    .lp-sub { margin-top: 14px; font-size: 1.02rem; line-height: 1.65; color: var(--slate-600); max-width: 620px; }
+    .lp-what { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
+    .lp-what p + p { margin-top: 14px; }
+    .lp-facts { background: var(--white); border: 1px solid var(--slate-200); border-left: 3px solid var(--gold-600); border-radius: 12px; padding: 8px 22px; box-shadow: 0 10px 30px rgba(15,23,42,.07); }
+    .lp-fact { padding: 15px 0; border-bottom: 1px solid var(--slate-100); font-size: .92rem; line-height: 1.5; color: var(--slate-700); }
+    .lp-fact:last-child { border: 0; }
+    .lp-fact strong { display: block; color: var(--navy-900); font-size: .8rem; margin-bottom: 2px; }
+
+    .lp-bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; margin-top: 48px; }
+    .lp-card { grid-column: span 2; background: var(--white); border: 1px solid var(--slate-200); border-radius: 16px; padding: 26px; box-shadow: var(--shadow-xs); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    .lp-card.w3 { grid-column: span 3; }
+    .lp-card:hover { transform: translateY(-5px); border-color: var(--gold-500); box-shadow: 0 18px 40px rgba(15,23,42,.12); }
+    .lp-icon { width: 46px; height: 46px; border-radius: 12px; background: var(--navy-900); color: #fcd34d; display: grid; place-items: center; margin-bottom: 18px; transition: transform .25s ease; }
+    .lp-card:hover .lp-icon { transform: rotate(-6deg) scale(1.06); }
+    .lp-card h3 { font-size: 1.2rem; font-weight: 700; color: var(--navy-900); margin-bottom: 8px; }
+    .lp-card p { font-size: .92rem; line-height: 1.6; color: var(--slate-600); }
+
+    .lp-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 52px; position: relative; }
+    .lp-steps::before { content: ""; position: absolute; top: 24px; left: 6%; right: 6%; border-top: 2px dashed #cbd5e1; }
+    .lp-step { position: relative; }
+    .lp-num { width: 50px; height: 50px; border-radius: 50%; background: var(--ivory); border: 2px solid var(--gold-500); color: var(--navy-900); font: 700 1.2rem 'Newsreader', serif; display: grid; place-items: center; margin-bottom: 18px; transition: background .25s, color .25s, transform .25s; }
+    .lp-step:hover .lp-num { background: var(--navy-900); color: #fde68a; transform: scale(1.08); }
+    .lp-step h3 { font-size: 1.12rem; font-weight: 700; color: var(--navy-900); margin-bottom: 6px; }
+    .lp-step p { font-size: .9rem; line-height: 1.6; color: var(--slate-600); }
+
+    .lp-why { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-top: 8px; }
+    .lp-list { list-style: none; display: flex; flex-direction: column; gap: 22px; margin-top: 34px; }
+    .lp-list li { display: flex; gap: 14px; }
+    .lp-list .lp-ic { color: var(--risk-low-border); background: var(--risk-low-bg); border-radius: 50%; padding: 5px; width: 30px; height: 30px; margin-top: 2px; }
+    .lp-list strong { display: block; color: var(--navy-900); font-size: 1rem; margin-bottom: 2px; }
+    .lp-list span { font-size: .9rem; line-height: 1.55; color: var(--slate-600); }
+    .lp-flow { background: var(--navy-900); color: #e2e8f0; border-radius: 18px; padding: 30px; box-shadow: var(--shadow-lg); border-top: 3px solid var(--gold-500); }
+    .lp-flow h3 { font-size: 1.15rem; color: #fff; margin-bottom: 20px; }
+    .lp-node { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 12px 16px; font-size: .88rem; transition: border-color .2s, background .2s; }
+    .lp-node:hover { border-color: #fcd34d; background: rgba(255,255,255,.1); }
+    .lp-node b { color: #fde68a; display: block; font-size: .8rem; margin-bottom: 2px; }
+    .lp-arrow { height: 22px; margin-left: 28px; border-left: 2px solid #fcd34d; }
+    .lp-arrow.dash { border-left-style: dashed; border-color: var(--slate-500); }
+    .lp-flow small { display: block; margin-top: 18px; font-size: .78rem; line-height: 1.55; color: var(--slate-400); }
+
+    .lp-cta { background: var(--navy-950); color: #fff; text-align: center; padding: 96px 0; position: relative; overflow: hidden; }
+    .lp-cta::before { content: "§"; position: absolute; right: 6%; top: -40px; font: 700 22rem/1 'Newsreader', serif; color: rgba(217,119,6,.08); pointer-events: none; }
+    .lp-cta .lp-wrap { position: relative; }
+    .lp-cta h2 { color: #fff; margin: 0 auto; font-size: clamp(1.9rem, 4vw, 3rem); }
+    .lp-cta p { margin: 16px auto 30px; color: #cbd5e1; max-width: 520px; line-height: 1.6; }
+    .lp-cta .lp-row { justify-content: center; }
+
+    .lp-foot { background: var(--navy-900); color: #94a3b8; padding: 52px 0 28px; border-top: 2px solid var(--gold-500); font-size: .86rem; }
+    .lp-foot-top { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+    .lp-foot .lp-brand { color: #fff; margin-bottom: 12px; }
+    .lp-foot p { max-width: 380px; line-height: 1.6; }
+    .lp-foot nav { display: flex; flex-direction: column; gap: 10px; }
+    .lp-foot nav a:hover { color: #fde68a; }
+    .lp-copy { margin-top: 36px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.1); font-size: .78rem; }
+
+    html.js .rv { opacity: 0; transform: translateY(16px); transition: opacity .6s ease var(--rd, 0s), transform .6s ease var(--rd, 0s); }
+    html.js .rv.in { opacity: 1; transform: none; }
+
+    @media (max-width: 900px) {
+      .lp-hero { padding: 56px 0 72px; }
+      .lp-hero .lp-wrap, .lp-what, .lp-why { grid-template-columns: 1fr; gap: 40px; }
+      .lp-doc { transform: none; }
+      .lp-sec { padding: 68px 0; }
+      .lp-bento { grid-template-columns: 1fr 1fr; }
+      .lp-card, .lp-card.w3 { grid-column: span 1; }
+      .lp-steps { grid-template-columns: 1fr 1fr; }
+      .lp-steps::before { display: none; }
+      .lp-burger { display: flex; }
+      .lp-links { position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; background: var(--navy-950); padding: 8px 24px 20px; border-bottom: 2px solid var(--gold-500); display: none; }
+      .lp-nav.open .lp-links { display: flex; }
+      .lp-links a:not(.lp-btn) { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+      .lp-links .lp-btn { margin-top: 14px; }
+    }
+    @media (max-width: 560px) {
+      .lp-bento, .lp-steps { grid-template-columns: 1fr; }
+      .lp-doc-sum { gap: 14px; flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      #landing *, #landing *::before { animation: none !important; transition: none !important; }
+      .lp-flag, .lp-doc-sum, html.js .rv { opacity: 1 !important; transform: none !important; }
+      .lp-hl { background-size: 100% 100%; }
+    }
+    @media print { #landing { display: none !important; } }
+  </style>
+</head>
+<body>
+
+  <div id="landing">
+    <nav class="lp-nav" id="lpNav" aria-label="Principal">
+      <div class="lp-wrap">
+        <a class="lp-brand" href="#inicio"><span class="brand-seal">§</span>AUDIT AI</a>
+        <button type="button" class="lp-burger" id="lpBurger" aria-label="Abrir menú" aria-expanded="false" onclick="lpMenu()"><span></span><span></span><span></span></button>
+        <div class="lp-links" id="lpLinks">
+          <a href="#inicio">Inicio</a><a href="#caracteristicas">Características</a><a href="#como-funciona">¿Cómo funciona?</a><a href="#beneficios">Beneficios</a>
+          <button type="button" class="lp-btn lp-gold lp-sm" onclick="enterApp()">Probar ahora</button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="lp-hero" id="inicio">
+      <div class="lp-wrap">
+        <div>
+          <h1>Cada cláusula de tu contrato, contrastada con la LFT y el Artículo 123.</h1>
+          <p class="lp-lead">Sube un PDF, DOCX o TXT. AUDIT AI marca las cláusulas de riesgo, cita el artículo aplicable y te deja consultar el texto con preguntas.</p>
+          <div class="lp-row">
+            <button type="button" class="lp-btn lp-gold" onclick="enterApp()">Comenzar ahora</button>
+            <a class="lp-btn lp-ghost" href="#que-es">Conocer más</a>
+          </div>
+          <p class="lp-fine">Sin registro. El análisis base se ejecuta en tu navegador.</p>
+        </div>
+        <div class="lp-doc" role="img" aria-label="Ejemplo de dictamen sobre un contrato de muestra con cuatro cláusulas señaladas">
+          <div class="lp-doc-bar"><span>Contrato_Muestra_Despacho.txt</span><b class="lp-tag hi">Nivel de alerta: Alto</b></div>
+          <div class="lp-clause"><h3>4.1 Modificación unilateral de tarifas</h3><p>El Prestador se reserva el derecho de <span class="lp-hl" style="--d:1.0s">modificar unilateralmente las tarifas</span> en cualquier momento y sin previo aviso.</p><div class="lp-flag" style="--d:1.0s"><span class="lp-tag hi">Observación alta</span><span class="lp-cite">CPEUM Art. 123 · LFT Art. 57</span></div></div>
+          <div class="lp-clause"><h3>4.2 Renovación y penalización</h3><p>Si el Contratante rescinde, deberá pagar <span class="lp-hl" style="--d:1.9s">el 100% de los meses restantes</span> del periodo en curso.</p><div class="lp-flag" style="--d:1.9s"><span class="lp-tag hi">Observación alta</span><span class="lp-cite">LFT Arts. 5 y 33</span></div></div>
+          <div class="lp-clause"><h3>4.3 Cesión y subcontratación</h3><p>El Prestador podrá <span class="lp-hl med" style="--d:2.8s">subcontratar las obligaciones</span> sin notificación previa ni consentimiento escrito.</p><div class="lp-flag" style="--d:2.8s"><span class="lp-tag md">Observación moderada</span><span class="lp-cite">LFT Arts. 5, 12 y 20</span></div></div>
+          <div class="lp-clause"><h3>4.4 Limitación de responsabilidad</h3><p>El Prestador queda <span class="lp-hl" style="--d:3.7s">eximido de cualquier responsabilidad</span> incluso por negligencia inexcusable.</p><div class="lp-flag" style="--d:3.7s"><span class="lp-tag hi">Observación alta</span><span class="lp-cite">LFT Arts. 5 y 33</span></div></div>
+          <div class="lp-doc-sum"><span><b>4</b>observaciones</span><span><b>5</b>contrastes LFT / CPEUM</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="lp-sec" id="que-es">
+      <div class="lp-wrap lp-what">
+        <div class="rv">
+          <h2>Una primera revisión para contratos y reglamentos, antes de la opinión del abogado.</h2>
+          <p class="lp-sub">Leer un instrumento completo para encontrar lo que pesa en contra de tu cliente toma tiempo, y una cláusula discreta puede pasar inadvertida.</p>
+          <p class="lp-sub">AUDIT AI es una herramienta de apoyo para despachos jurídicos: lee el documento, señala los pasajes sensibles y los coteja con principios del Art. 123 constitucional y la Ley Federal del Trabajo.</p>
+        </div>
+        <div class="lp-facts rv" style="--rd:.1s">
+          <div class="lp-fact"><strong>Qué recibe</strong>Contratos y reglamentos en PDF, DOCX o TXT.</div>
+          <div class="lp-fact"><strong>Qué entrega</strong>Dictamen de riesgos, cotejo normativo con cita y cláusulas esenciales.</div>
+          <div class="lp-fact"><strong>Qué no es</strong>Un sustituto de la opinión formal de un abogado litigante o asesor laboral.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-sec lp-alt" id="caracteristicas">
+      <div class="lp-wrap">
+        <div class="rv"><h2>Todo lo que necesitas para revisar un instrumento, en un solo lugar.</h2></div>
+        <div class="lp-bento">
+          <article class="lp-card rv w3" style="--rd:0.00s"><div class="lp-icon"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v4m0 3h.01"/></svg></div><h3>Dictamen de riesgos</h3><p>Clasifica las observaciones por nivel de alerta; con un clic te lleva al pasaje exacto del contrato y lo compara con el mínimo legal.</p></article>
+          <article class="lp-card rv w3" style="--rd:0.07s"><div class="lp-icon"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M6 21h12M5 7h14M5 7l-3 7a3.5 3.5 0 007 0zM19 7l-3 7a3.5 3.5 0 007 0z"/></svg></div><h3>Contraste con LFT y CPEUM</h3><p>Cada punto trae su cita: Art. 123 Apartado A y artículos de la LFT sobre jornada, irrenunciabilidad y modificación de condiciones.</p></article>
+          <article class="lp-card rv" style="--rd:0.14s"><div class="lp-icon"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div><h3>Cláusulas esenciales</h3><p>Partes, pagos, vigencia, penas, obligaciones y fuero, reunidos en una sola vista.</p></article>
+          <article class="lp-card rv" style="--rd:0.21s"><div class="lp-icon"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z"/></svg></div><h3>Consulta jurídica</h3><p>Pregunta sobre el documento y recibe el pasaje localizado con su fuente. Con tu clave de Gemini, respuestas redactadas por modelo.</p></article>
+          <article class="lp-card rv" style="--rd:0.28s"><div class="lp-icon"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M9 13h6M9 17h4"/></svg></div><h3>PDF, DOCX y TXT</h3><p>Arrastra o selecciona el archivo. El texto se extrae en tu navegador y puedes leerlo íntegro.</p></article>
+          <article class="lp-card rv" style="--rd:0.35s"><div class="lp-icon"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></div><h3>Tu expediente en la nube</h3><p>Crea tu cuenta, guarda tus contratos y recupéralos cada vez que inicies sesión. También puedes emitir el dictamen para imprimirlo.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-sec" id="como-funciona">
+      <div class="lp-wrap">
+        <div class="rv"><h2>De archivo a dictamen en cuatro pasos.</h2></div>
+        <div class="lp-steps">
+          <div class="lp-step rv" style="--rd:0.0s"><div class="lp-num">1</div><h3>Adjunta el instrumento</h3><p>Sube un PDF, DOCX o TXT, o carga el contrato de muestra.</p></div>
+          <div class="lp-step rv" style="--rd:0.1s"><div class="lp-num">2</div><h3>Elabora el dictamen</h3><p>Un clic en «Elaborar dictamen y contraste» y comienza el análisis.</p></div>
+          <div class="lp-step rv" style="--rd:0.2s"><div class="lp-num">3</div><h3>Revisa los hallazgos</h3><p>Riesgos, cotejo con LFT y CPEUM y cláusulas esenciales, cada uno en su pestaña.</p></div>
+          <div class="lp-step rv" style="--rd:0.3s"><div class="lp-num">4</div><h3>Consulta y emite</h3><p>Haz preguntas al asistente sobre el texto y emite el dictamen.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-sec lp-alt" id="beneficios">
+      <div class="lp-wrap lp-why">
+        <div>
+          <div class="rv"><h2>Por qué usar AUDIT AI.</h2></div>
+          <ul class="lp-list">
+            <li class="rv"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><div><strong>Ves primero lo que importa</strong><span>Las cláusulas de riesgo salen señaladas con su nivel de alerta.</span></div></li>
+            <li class="rv"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><div><strong>Cada hallazgo tiene respaldo</strong><span>Apunta al fragmento del documento y al artículo que lo motiva.</span></div></li>
+            <li class="rv"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><div><strong>Empiezas de inmediato</strong><span>No necesitas cuenta ni clave: el motor local funciona desde el primer archivo.</span></div></li>
+            <li class="rv"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-11"/></svg><div><strong>Tú decides cuándo usar IA</strong><span>El modelo Gemini es opcional y solo se activa con tu propia clave.</span></div></li>
+          </ul>
+        </div>
+        <div class="lp-flow rv" style="--rd:.1s">
+          <h3>Qué pasa con tu documento</h3>
+          <div class="lp-node"><b>Tu archivo</b>PDF, DOCX o TXT</div><div class="lp-arrow"></div>
+          <div class="lp-node"><b>Análisis en tu navegador</b>Dictamen, cotejo y cláusulas</div><div class="lp-arrow dash"></div>
+          <div class="lp-node"><b>Gemini (solo con tu clave)</b>Respuestas a tus consultas</div>
+          <small>Sin clave de Gemini, el análisis ocurre en tu navegador. Si inicias sesión, los contratos que guardes se almacenan en tu expediente en la nube; con clave activa, tus consultas envían a Gemini hasta 22 000 caracteres del documento.</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-cta">
+      <div class="lp-wrap">
+        <h2 class="rv">Sube un contrato y revisa su dictamen.</h2>
+        <p class="rv">Pruébalo con tu propio archivo o con el contrato de muestra. No necesitas registrarte.</p>
+        <div class="lp-row rv">
+          <button type="button" class="lp-btn lp-gold" onclick="enterApp()">Probar la plataforma</button>
+          <button type="button" class="lp-btn lp-ghost" onclick="enterApp(true)">Ver el contrato de muestra</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lp-foot">
+      <div class="lp-wrap">
+        <div class="lp-foot-top">
+          <div>
+            <div class="lp-brand"><span class="brand-seal">§</span>AUDIT AI</div>
+            <p>Herramienta de apoyo jurídico y consulta documental para despachos. No sustituye la opinión de un abogado.</p>
+          </div>
+          <nav aria-label="Pie de página"><a href="#inicio">Inicio</a><a href="#caracteristicas">Características</a><a href="#como-funciona">¿Cómo funciona?</a><a href="#beneficios">Beneficios</a></nav>
+        </div>
+        <div class="lp-copy">© 2026 AUDIT AI. Todos los derechos reservados.</div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="appView">
+
+  <header>
+    <div class="header-left">
+      <div class="brand-seal">§</div>
+      <span class="brand-title">AUDIT AI</span>
+      <span class="brand-subtitle">Despacho Jurídico · Revisión &amp; RAG</span>
+    </div>
+
+    <div class="header-right">
+      <div class="user-pill">
+        <span id="sessionBadgeText">Consulta libre</span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="showLanding()">Inicio</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnAccountToggle" onclick="handleHeaderAccountClick()">
+        Acceso / Cuenta
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="openConfigModal()">
+        Clave API
+      </button>
+      <button type="button" class="btn btn-gold btn-sm" onclick="generateReport()">
+        Emitir dictamen
+      </button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <aside>
+      <div>
+        <div class="section-header">
+          <span class="section-title">Recepción de instrumento</span>
+          <span style="font-size:0.7rem; color:var(--slate-400);">PDF · TXT · DOCX</span>
+        </div>
+
+        <div id="dropZone" class="upload-box" onclick="document.getElementById('fileInput').click()">
+          <p style="font-size:1.25rem; margin-bottom:4px; color:var(--navy-900);">⚖️</p>
+          <p style="font-weight:600; font-size:0.83rem; color:var(--navy-900);">
+            Adjuntar contrato o reglamento
+          </p>
+          <p style="font-size:0.72rem; color:var(--slate-500); margin-top:3px;">
+            Arrastra o selecciona un archivo
+          </p>
+          <input
+            type="file"
+            id="fileInput"
+            accept=".pdf,.txt,.doc,.docx,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            onchange="handleFileUpload(event)"
+          />
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-sm btn-full" style="margin-top:8px;" onclick="loadSampleContract()">
+          Cargar instrumento de muestra
+        </button>
+      </div>
+
+      <div class="vault-box">
+        <div class="section-header" style="margin-bottom:4px;">
+          <span class="section-title">Archivo de cuenta (opcional)</span>
+          <span class="badge-pill" id="vaultCount">0</span>
+        </div>
+        <p id="vaultHint" style="font-size:0.72rem; color:var(--slate-500);">
+          Inicie sesión arriba para resguardar instrumentos en su cuenta.
+        </p>
+        <div id="vaultList" class="vault-list" style="display:none;"></div>
+      </div>
+
+      <div>
+        <div class="section-title" style="margin-bottom:8px;">Expediente activo</div>
+        <div class="doc-info">
+          <div class="doc-info-row">
+            <span style="color:var(--slate-500);">Instrumento:</span>
+            <strong id="docName">Ninguno</strong>
+          </div>
+          <div class="doc-info-row">
+            <span style="color:var(--slate-500);">Extensión:</span>
+            <strong id="docWordCount">0 pal.</strong>
+          </div>
+          <div class="doc-info-row">
+            <span style="color:var(--slate-500);">Dictamen:</span>
+            <strong id="docStatus" style="color:var(--slate-500);">Pendiente</strong>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-full" id="btnAnalyze" onclick="analyzeDocument()" disabled>
+        Elaborar dictamen y contraste
+      </button>
+
+      <div class="legal-notice-box">
+        <strong>Nota profesional:</strong> Herramienta de apoyo jurídico y consulta documental; no sustituye la opinión formal ni la representación de un abogado litigante o asesor laboral.
+      </div>
+    </aside>
+
+    <main>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="tab-dashboard" onclick="switchTab('tab-dashboard', this)">
+          Dictamen de riesgos
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-law" onclick="switchTab('tab-law', this)">
+          LFT y Constitución (CPEUM)
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-clauses" onclick="switchTab('tab-clauses', this)">
+          Cláusulas esenciales
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-chat" onclick="switchTab('tab-chat', this)">
+          Consulta jurídica (RAG)
+        </button>
+        <button type="button" class="tab-btn" data-tab="tab-viewer" onclick="switchTab('tab-viewer', this)">
+          Texto íntegro
+        </button>
+      </div>
+
+      <!-- Tab 1: Dictamen de riesgos -->
+      <div id="tab-dashboard" class="tab-content active">
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">Nivel de alerta</div>
+            <div class="kpi-value" id="kpiRiskLevel">Sin evaluar</div>
+            <div class="kpi-sub">Clasificación preliminar</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Observaciones</div>
+            <div class="kpi-value" id="kpiRiskCount">0</div>
+            <div class="kpi-sub">Cláusulas a revisar</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Contrastes LFT / CPEUM</div>
+            <div class="kpi-value" id="kpiLawCount">0</div>
+            <div class="kpi-sub">Art. 123 y Ley Federal del Trabajo</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Extensión del texto</div>
+            <div class="kpi-value" id="kpiWords">0</div>
+            <div class="kpi-sub">Palabras extraídas</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Observaciones y riesgos contractuales</div>
+              <span id="riskCountBadge" class="badge-pill">0 observaciones</span>
+            </div>
+            <div id="riskList">
+              <div class="empty-state">
+                Aún no hay un instrumento dictaminado.<br>
+                <button type="button" class="btn btn-secondary btn-sm" style="margin-top:10px;" onclick="loadSampleContract(); setTimeout(analyzeDocument, 50);">
+                  Cargar y dictaminar muestra
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Síntesis del expediente</div>
+              </div>
+              <div id="summaryBox" style="font-size:0.87rem; line-height:1.58; color:var(--slate-700);">
+                <p><strong>Estado:</strong> En espera de documento.</p>
+                <p style="margin-top:6px; color:var(--slate-500);">Al dictaminar un contrato, reglamento o manual se resumirán sus cláusulas sensibles, jornadas y puntos de contraste con la LFT y el Art. 123 constitucional.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Jornadas, plazos y horarios</div>
+              </div>
+              <div id="scheduleBox" style="font-size:0.85rem; color:var(--slate-700);">
+                <p style="color:var(--slate-500);">Se listarán horarios operativos, ventanas de mantenimiento y plazos detectados en el texto.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: LFT y CPEUM -->
+      <div id="tab-law" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Contraste con Ley Federal del Trabajo y Constitución Política de los Estados Unidos Mexicanos</div>
+            <span id="lawMatchBadge" class="badge-pill">0 puntos</span>
+          </div>
+
+          <div class="law-notice">
+            <strong>Alcance del contraste:</strong> Se contrastan las cláusulas identificadas frente a principios de orden público del <strong>Art. 123 (Apartado A) de la CPEUM</strong> y la <strong>LFT</strong> (jornada máxima, descanso, modificación de condiciones e irrenunciabilidad de derechos). Si el instrumento es de naturaleza civil o mercantil sin subordinación laboral, la aplicabilidad laboral debe valorarse en cada caso concreto.
+          </div>
+
+          <div id="lawComparisonList">
+            <div class="empty-state">
+              Seleccione <strong>Elaborar dictamen y contraste</strong> en la barra lateral para generar los puntos de cotejo normativo.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Cláusulas esenciales -->
+      <div id="tab-clauses" class="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Cláusulas y datos esenciales del instrumento</div>
+          </div>
+          <div class="clause-grid">
+            <div class="clause-box">
+              <div class="clause-label">Comparecientes / Partes</div>
+              <div class="clause-val" id="cParties">Pendiente de análisis</div>
+            </div>
+            <div class="clause-box">
+              <div class="clause-label">Contraprestación / Pagos</div>
+              <div class="clause-val" id="cPayment">Pendiente de análisis</div>
+            </div>
+            <div class="clause-box">
+              <div class="clause-label">Vigencia y plazos</div>
+              <div class="clause-val" id="cDuration">Pendiente de análisis</div>
+            </div>
+            <div class="clause-box">
+              <div class="clause-label">Penas convencionales / Rescisión</div>
+              <div class="clause-val" id="cPenalties">Pendiente de análisis</div>
+            </div>
+            <div class="clause-box">
+              <div class="clause-label">Obligaciones principales</div>
+              <div class="clause-val" id="cObligations">Pendiente de análisis</div>
+            </div>
+            <div class="clause-box">
+              <div class="clause-label">Fuero y legislación aplicable</div>
+              <div class="clause-val" id="cJurisdiction">Pendiente de análisis</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Consulta jurídica RAG -->
+      <div id="tab-chat" class="tab-content">
+        <div class="chat-container">
+          <div class="quick-prompts">
+            <button type="button" class="chip-btn" onclick="useQuickPrompt('¿Qué dispone la LFT sobre el horario y jornada?')">Horario y LFT</button>
+            <button type="button" class="chip-btn" onclick="useQuickPrompt('¿Hay cláusulas de renuncia de derechos o pena convencional?')">Renuncia y penas</button>
+            <button type="button" class="chip-btn" onclick="useQuickPrompt('¿Cuál es el monto y forma de pago?')">Pagos y montos</button>
+            <button type="button" class="chip-btn" onclick="useQuickPrompt('¿Qué dice sobre responsabilidad y subcontratación?')">Responsabilidad y cesión</button>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div class="message message-ai">
+              <strong>Asistente Jurídico AUDIT AI:</strong> Cargue un documento o use una consulta rápida arriba para revisar pasajes del texto y su contraste orientativo con la LFT y la CPEUM.
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <input
+              type="text"
+              id="chatInput"
+              class="input-control"
+              placeholder="Formule una consulta sobre el instrumento, LFT o CPEUM..."
+              onkeypress="if(event.key==='Enter') sendChatMessage()"
+            />
+            <button type="button" class="btn" onclick="sendChatMessage()">Consultar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Texto íntegro -->
+      <div id="tab-viewer" class="tab-content">
+        <div class="viewer-split" id="viewerSplit">
+        <div class="compare-box" id="compareBox" aria-live="polite"></div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Transcripción íntegra del documento</div>
+          </div>
+          <div class="doc-viewer" id="docViewerText">Adjunte un archivo para revisar su texto íntegro.</div>
+        </div>
+        </div><!-- /viewerSplit -->
+      </div>
+    </main>
+  </div>
+
+  </div><!-- /#appView -->
+
+  <!-- Modal Cuenta Opcional -->
+  <div class="modal-overlay" id="authModal" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="color:var(--navy-900); font-size:1.1rem;">Acceso a cuenta de cliente (opcional)</h3>
+        <button type="button" class="btn-danger-soft" onclick="closeAuthModal()">✕</button>
+      </div>
+      <p style="font-size:0.8rem; color:var(--slate-500); margin-top:4px;">
+        Inicie sesión o regístrese para conservar documentos en su expediente personal.
+      </p>
+
+      <div class="auth-switch">
+        <button type="button" id="tabLogin" class="active" onclick="setAuthMode('login')">Iniciar sesión</button>
+        <button type="button" id="tabRegister" onclick="setAuthMode('register')">Crear cuenta</button>
+      </div>
+
+      <div id="authError" class="auth-error"></div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group" id="nameGroup" style="display:none;">
+          <label class="form-label" for="authName">Nombre o razón social</label>
+          <input type="text" id="authName" class="input-control" placeholder="Ej. Lic. Mariana Ríos" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="authEmail">Correo electrónico</label>
+          <input type="email" id="authEmail" class="input-control" placeholder="demo@audit.ai" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="authPassword">Contraseña</label>
+          <input type="password" id="authPassword" class="input-control" placeholder="123456" required />
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-full">Ingresar</button>
+      </form>
+
+      <div class="demo-row">
+        <span>Muestra: <strong>demo@audit.ai</strong> / <strong>123456</strong></span>
+        <button type="button" class="link-btn" onclick="fillDemoCredentials()">Autocompletar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Clave API -->
+  <div class="modal-overlay" id="configModal" onclick="if(event.target===this) closeConfigModal()">
+    <div class="modal">
+      <h3 style="margin-bottom:8px; color:var(--navy-900); font-size:1.1rem;">Clave de Gemini API</h3>
+      <p style="font-size:0.83rem; color:var(--slate-600); margin-bottom:14px; line-height:1.45;">
+        Opcional: ingrese su API Key de Gemini para respuestas asistidas por modelo de lenguaje. Sin clave, opera el motor local.
+      </p>
+      <input type="password" id="apiKeyInput" class="input-control" style="margin-bottom:16px;" placeholder="AIzaSy..." />
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeConfigModal()">Cancelar</button>
+        <button type="button" class="btn btn-sm" onclick="saveApiKey()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_USERS = "audit_ai_users_law_v1";
+    const STORAGE_VAULT_PREFIX = "audit_ai_vault_law_v1_";
+    const STORAGE_API_KEY = "audit_ai_gemini_key";
+
+    let authMode = "login";
+    let currentUser = null;
+    let userFiles = [];
+    let activeFileId = null;
+    let currentDocumentText = "";
+    let currentDocumentName = "";
+    let detectedRisks = [];
+    let lawComparisons = [];
+
+    const memoryStore = new Map();
+    function safeGet(key, fallback = null) {
+      try {
+        const v = localStorage.getItem(key);
+        return v !== null ? v : (memoryStore.has(key) ? memoryStore.get(key) : fallback);
+      } catch {
+        return memoryStore.has(key) ? memoryStore.get(key) : fallback;
+      }
+    }
+    function safeSet(key, val) {
+      memoryStore.set(key, val);
+      try { localStorage.setItem(key, val); } catch {}
+    }
+
+    let userApiKey = safeGet(STORAGE_API_KEY, "");
+
+    const SAMPLE_CONTRACT = `CONTRATO DE PRESTACIÓN DE SERVICIOS PROFESIONALES Y LICENCIAMIENTO
+
+CONTRATANTE: TechSolutions Global S.A. de C.V.
+PRESTADOR: Consultoría e Ingeniería Digital S.A. de C.V.
+FECHA DE CELEBRACIÓN: 05 de noviembre de 2026.
+
+1. OBJETO DEL CONTRATO
+El Prestador se obliga a desarrollar e implementar un sistema de gestión en la nube para el Contratante, así como a otorgar una licencia no exclusiva de uso de software bajo los términos descritos en el presente instrumento.
+
+2. HORARIOS Y JORNADA DE TRABAJO
+2.1 Horario de Soporte Técnico y Operativo: El Prestador mantendrá disponibilidad de soporte técnico en un horario de lunes a viernes de 09:00 a 18:00 horas (Zona Horaria del Centro de México), excluyendo días festivos oficiales.
+2.2 Ventanas de Mantenimiento: Las actualizaciones del sistema se realizarán estrictamente en el horario nocturno comprendido entre las 01:00 y las 04:00 horas de los días sábados, momento en el cual el servicio podrá presentar intermitencias.
+2.3 Entrega de Reportes: El Prestador deberá enviar un reporte operativo diario a más tardar a las 20:00 horas. Cualquier entrega posterior a las 21:00 horas se considerará extemporánea y estará sujeta a revisión.
+
+3. CONDICIONES DE PAGO Y FACTURACIÓN
+El costo total por los servicios es de $50,000.00 MXN mensuales, pagaderos dentro de los primeros cinco (5) días naturales de cada mes mediante transferencia bancaria.
+
+4. CLÁUSULAS DE RIESGO Y CONDICIONES ESPECIALES
+4.1 Modificación Unilateral de Tarifas: El Prestador se reserva el derecho de modificar unilateralmente las tarifas mensuales de los servicios y licencias en cualquier momento y sin previo aviso al Contratante, aplicándose el nuevo cobro a partir del periodo inmediato siguiente.
+4.2 Renovación Automática y Penalización por Cancelación: El presente contrato se renovará automáticamente por un plazo forzoso igual al original (12 meses) al término de su vigencia. En caso de que el Contratante decida rescindir el contrato antes del vencimiento del plazo forzoso, deberá pagar una pena convencional equivalente al 100% de los meses restantes del periodo en curso.
+4.3 Cesión de Derechos y Subcontratación: El Prestador podrá ceder, transferir o subcontratar parcial o totalmente las obligaciones derivadas de este contrato a terceros nacionales o extranjeros sin necesidad de notificación previa ni consentimiento por escrito del Contratante.
+4.4 Limitación Absoluta de Responsabilidad: El Prestador queda eximido de cualquier responsabilidad civil, penal o mercantil por pérdidas de datos, caídas del sistema, lucro cesante o daños indirectos, independientemente de que dichos eventos deriven de negligencia inexcusable por parte de su personal técnico.
+
+5. JURISDICCIÓN Y LEY APLICABLE
+Para la interpretación y cumplimiento de este contrato, las partes se someten expresamente a las leyes y tribunales competentes de la Ciudad de México, renunciando a cualquier otro fuero.`;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[m]));
+    }
+
+    function getUsers() {
+      try {
+        const parsed = JSON.parse(safeGet(STORAGE_USERS, "[]"));
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+
+    function ensureDemoUser() {
+      const users = getUsers();
+      if (!users.some(u => u.email === "demo@audit.ai")) {
+        users.push({ id: "usr_demo", name: "Cliente Demo", email: "demo@audit.ai", password: "123" });
+        safeSet(STORAGE_USERS, JSON.stringify(users));
+      }
+      return getUsers();
+    }
+
+    function handleHeaderAccountClick() {
+      if (currentUser && window.AuditCloud) { AuditCloud.signOut(); return; }
+      if (currentUser) {
+        currentUser = null;
+        userFiles = [];
+        activeFileId = null;
+        document.getElementById("sessionBadgeText").textContent = "Consulta libre";
+        document.getElementById("btnAccountToggle").textContent = "Acceso / Cuenta";
+        document.getElementById("vaultHint").textContent = "Inicie sesión arriba para resguardar instrumentos en su cuenta.";
+        document.getElementById("vaultList").style.display = "none";
+        document.getElementById("vaultCount").textContent = "0";
+        showToast("Sesión cerrada");
+      } else {
+        openAuthModal();
+      }
+    }
+
+    function openAuthModal() {
+      ensureDemoUser();
+      document.getElementById("authError").style.display = "none";
+      document.getElementById("authModal").classList.add("open");
+    }
+    function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("authError").style.display = "none";
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("nameGroup").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Ingresar" : "Crear cuenta";
+    }
+
+    function fillDemoCredentials() {
+      ensureDemoUser();
+      setAuthMode("login");
+      document.getElementById("authEmail").value = "demo@audit.ai";
+      document.getElementById("authPassword").value = "123456";
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const errBox = document.getElementById("authError");
+      errBox.style.display = "none";
+
+      if (window.AuditCloud) { cloudAuthSubmit(); return; }
+      const users = ensureDemoUser();
+      const nameVal = document.getElementById("authName").value.trim();
+      const emailVal = document.getElementById("authEmail").value.trim().toLowerCase();
+      const passVal = document.getElementById("authPassword").value;
+
+      if (!emailVal || !passVal) {
+        errBox.textContent = "Ingrese correo y contraseña.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      if (authMode === "register") {
+        if (users.some(u => u.email === emailVal)) {
+          errBox.textContent = "Ese correo ya está registrado.";
+          errBox.style.display = "block";
+          return;
+        }
+        const created = { id: "usr_" + Date.now(), name: nameVal || emailVal.split("@")[0], email: emailVal, password: passVal };
+        users.push(created);
+        safeSet(STORAGE_USERS, JSON.stringify(users));
+        activateUserSession(created);
+        return;
+      }
+
+      let user = users.find(u => u.email === emailVal && u.password === passVal);
+      if (!user && emailVal === "demo@audit.ai" && passVal === "123456") {
+        user = users.find(u => u.email === "demo@audit.ai");
+      }
+
+      if (!user) {
+        errBox.textContent = "Credenciales no válidas. Use demo@audit.ai / 123456 o cree una cuenta.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      activateUserSession(user);
+    }
+
+    function activateUserSession(user) {
+      currentUser = { id: user.id, name: user.name, email: user.email };
+      document.getElementById("sessionBadgeText").textContent = `Expediente: ${currentUser.name}`;
+      document.getElementById("btnAccountToggle").textContent = "Cerrar sesión";
+      document.getElementById("vaultHint").textContent = "Instrumentos en su cuenta:";
+      document.getElementById("vaultList").style.display = "flex";
+      closeAuthModal();
+
+      try {
+        userFiles = JSON.parse(safeGet(STORAGE_VAULT_PREFIX + currentUser.id, "[]")) || [];
+      } catch { userFiles = []; }
+
+      if (currentDocumentText && currentDocumentName) {
+        saveToUserVaultIfLoggedIn(currentDocumentName, currentDocumentText, false);
+      } else {
+        renderVaultList();
+      }
+      showToast(`Sesión iniciada · ${currentUser.name}`);
+    }
+
+    function saveToUserVaultIfLoggedIn(name, text, selectIt = true) {
+      if (!currentUser) return;
+      const words = text.trim().split(/\s+/).filter(Boolean).length;
+      const entry = {
+        id: "doc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        name, text, words,
+        date: new Date().toLocaleDateString("es-MX", { day: "2-digit", month: "short" })
+      };
+      userFiles.unshift(entry);
+      if (window.AuditCloud) cloudSaveEntry(entry);
+      else safeSet(STORAGE_VAULT_PREFIX + currentUser.id, JSON.stringify(userFiles));
+      if (selectIt) activeFileId = entry.id;
+      renderVaultList();
+    }
+
+    function renderVaultList() {
+      const list = document.getElementById("vaultList");
+      document.getElementById("vaultCount").textContent = userFiles.length;
+      if (!currentUser) return;
+
+      if (userFiles.length === 0) {
+        list.innerHTML = `<p style="font-size:0.75rem; color:var(--slate-400); padding:6px;">Sin documentos archivados.</p>`;
+        return;
+      }
+
+      list.innerHTML = userFiles.map(f => `
+        <div class="vault-item ${f.id === activeFileId ? "active" : ""}" onclick="loadVaultItem('${f.id}')">
+          <div class="vault-meta">
+            <div class="vault-name">${escapeHtml(f.name)}</div>
+            <div class="vault-sub"><span class="ext-badge">${escapeHtml((f.name.split(".").pop() || "TXT").toUpperCase())}</span><span>${f.words} pal.</span></div>
+          </div>
+          <button type="button" class="btn-danger-soft" onclick="event.stopPropagation(); removeVaultItem('${f.id}')">✕</button>
+        </div>
+      `).join("");
+    }
+
+    async function loadVaultItem(id) {
+      const f = userFiles.find(x => x.id === id);
+      if (!f) return;
+      activeFileId = f.id;
+      renderVaultList();
+      if (f.text == null && window.AuditCloud) {
+        try {
+          showToast("Abriendo instrumento…");
+          f.text = await AuditCloud.getText(f.id);
+        } catch (err) {
+          showToast(AuditCloud.errorText(err));
+          return;
+        }
+      }
+      setActiveDocument(f.name, f.text);
+    }
+
+    function removeVaultItem(id) {
+      userFiles = userFiles.filter(x => x.id !== id);
+      if (currentUser) {
+        if (window.AuditCloud) AuditCloud.deleteDoc(id).catch(err => showToast(AuditCloud.errorText(err)));
+        else safeSet(STORAGE_VAULT_PREFIX + currentUser.id, JSON.stringify(userFiles));
+      }
+      renderVaultList();
+    }
+
+    function loadSampleContract() {
+      setActiveDocument("Contrato_Muestra_Despacho.txt", SAMPLE_CONTRACT);
+      saveToUserVaultIfLoggedIn("Contrato_Muestra_Despacho.txt", SAMPLE_CONTRACT, true);
+      showToast("Instrumento de muestra cargado");
+    }
+
+    async function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      await processFile(file);
+      event.target.value = "";
+    }
+
+    async function processFile(file) {
+      const lower = file.name.toLowerCase();
+      document.getElementById("docStatus").textContent = "Extrayendo...";
+      document.getElementById("docStatus").style.color = "var(--gold-600)";
+
+      try {
+        let text = "";
+        if (lower.endsWith(".pdf") || file.type === "application/pdf") {
+          text = await parsePDF(file);
+        } else if (lower.endsWith(".docx")) {
+          text = await parseDocx(file);
+        } else if (lower.endsWith(".doc")) {
+          text = await parseDocx(file).catch(() => file.text());
+        } else {
+          text = await file.text();
+        }
+        if (!text || !text.trim()) throw new Error("Vacío");
+        setActiveDocument(file.name, text);
+        saveToUserVaultIfLoggedIn(file.name, text, true);
+        showToast(`"${file.name}" integrado al expediente`);
+      } catch {
+        document.getElementById("docStatus").textContent = "Error";
+        document.getElementById("docStatus").style.color = "var(--risk-high-border)";
+        showToast("Error al leer el archivo (use PDF, TXT o DOCX)");
+      }
+    }
+
+    async function parsePDF(file) {
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      let out = "";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        out += content.items.map(it => it.str).join(" ") + "\n\n";
+      }
+      return out.trim();
+    }
+
+    async function parseDocx(file) {
+      const buf = await file.arrayBuffer();
+      const res = await mammoth.extractRawText({ arrayBuffer: buf });
+      return (res.value || "").trim();
+    }
+
+    function setActiveDocument(name, text) {
+      currentDocumentName = name;
+      currentDocumentText = text;
+      const words = text.trim().split(/\s+/).filter(Boolean).length;
+      document.getElementById("docName").textContent = name;
+      document.getElementById("docWordCount").textContent = `${words.toLocaleString()} pal.`;
+      document.getElementById("kpiWords").textContent = words.toLocaleString();
+      document.getElementById("docStatus").textContent = "Listo para dictamen";
+      document.getElementById("docStatus").style.color = "var(--risk-low-text)";
+      document.getElementById("docViewerText").textContent = text;
+      closeCompare();
+      document.getElementById("btnAnalyze").disabled = false;
+    }
+
+    const dropZone = document.getElementById("dropZone");
+    ["dragenter", "dragover"].forEach(evt => {
+      dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+    });
+    ["dragleave", "drop"].forEach(evt => {
+      dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove("dragover"); });
+    });
+    dropZone.addEventListener("drop", e => {
+      const f = e.dataTransfer.files[0];
+      if (f) processFile(f);
+    });
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+      btnEl.classList.add("active");
+      document.getElementById(tabId).classList.add("active");
+    }
+
+    function analyzeDocument() {
+      if (!currentDocumentText) return;
+      runLocalAnalysis();
+      runLawComparison();
+      updateKpis();
+      document.getElementById("docStatus").textContent = "Dictaminado";
+      document.getElementById("docStatus").style.color = "var(--navy-900)";
+      showToast("Dictamen y contraste normativo emitidos");
+    }
+
+    function updateKpis() {
+      const hasHigh = detectedRisks.some(r => r.level === "risk-high");
+      const hasMed = detectedRisks.some(r => r.level === "risk-med");
+      const kpiLevel = document.getElementById("kpiRiskLevel");
+
+      if (hasHigh) {
+        kpiLevel.textContent = "Alto";
+        kpiLevel.style.color = "var(--risk-high-text)";
+      } else if (hasMed) {
+        kpiLevel.textContent = "Moderado";
+        kpiLevel.style.color = "var(--risk-med-text)";
+      } else {
+        kpiLevel.textContent = "Bajo";
+        kpiLevel.style.color = "var(--risk-low-text)";
+      }
+
+      document.getElementById("kpiRiskCount").textContent = detectedRisks.length;
+      document.getElementById("kpiLawCount").textContent = lawComparisons.length;
+    }
+
+    function runLocalAnalysis() {
+      const text = currentDocumentText;
+      detectedRisks = [];
+
+      if (/unilateralmente|sin previo aviso|modificar.*tarifas/i.test(text)) {
+        detectedRisks.push({
+          level: "risk-high",
+          title: "Facultad de modificación unilateral",
+          desc: "Permite alterar tarifas o condiciones sin notificación previa.",
+          snippet: extractSnippet(text, /modificar.*tarifas|unilateralmente/i),
+          kind: "unilateral",
+          rx: [/modificar.*tarifas|unilateralmente/i, /sin previo aviso/i]
+        });
+      }
+      if (/100%|penalización|pena convencional|renovará automáticamente/i.test(text)) {
+        detectedRisks.push({
+          level: "risk-high",
+          title: "Pena convencional elevada o prórroga automática",
+          desc: "Establece renovación forzosa o cargo relevante por terminación anticipada.",
+          snippet: extractSnippet(text, /100%|renovará automáticamente|pena convencional/i),
+          kind: "penalty",
+          rx: [/renovará automáticamente|pena convencional/i, /penalización|100%/i]
+        });
+      }
+      if (/eximido|ninguna responsabilidad|limitación absoluta|negligencia/i.test(text)) {
+        detectedRisks.push({
+          level: "risk-high",
+          title: "Exclusión o limitación de responsabilidad",
+          desc: "Restringe la responsabilidad frente a incumplimientos, fallas o pérdida de información.",
+          snippet: extractSnippet(text, /eximido|ninguna responsabilidad|negligencia/i),
+          kind: "liability",
+          rx: [/eximido|ninguna responsabilidad|limitación absoluta/i, /negligencia/i]
+        });
+      }
+      if (/subcontratar|ceder.*sin necesidad de notificación/i.test(text)) {
+        detectedRisks.push({
+          level: "risk-med",
+          title: "Cesión o subcontratación sin aviso previo",
+          desc: "Permite delegar prestaciones a terceros sin notificación expresa.",
+          snippet: extractSnippet(text, /subcontratar|ceder/i),
+          kind: "subcontract",
+          rx: [/subcontratar/i, /\bceder\b/i]
+        });
+      }
+
+      renderRisks();
+
+      document.getElementById("cParties").textContent =
+        extractMatch(text, /(CONTRATANTE|PRESTADOR|PATRÓN|TRABAJADOR|ENTRE):?\s*([^\n\.]+)/i) || "No especificados con encabezado.";
+      document.getElementById("cPayment").textContent =
+        extractMatch(text, /(\$[\d,]+(\.\d+)?\s*(MXN|USD)?[^\n\.]*|\b\d+\s*pesos\b[^\n\.]*|salario[^\n\.]*)/i) || "No especificado.";
+      document.getElementById("cDuration").textContent =
+        extractMatch(text, /([^\n\.]*\b(\d+\s*(meses|años|días)|vigencia|plazo forzoso|jornada)\b[^\n\.]*)/i) || "No especificado.";
+      document.getElementById("cPenalties").textContent =
+        extractMatch(text, /([^\n\.]*\b(penalización|pena convencional|rescindir|100%|descuento)\b[^\n\.]*)/i) || "Sin estipulación expresa.";
+      document.getElementById("cObligations").textContent =
+        extractMatch(text, /([^\n\.]*\b(se obliga a|desarrollar|implementar|prestar|labores)\b[^\n\.]*)/i) || "Obligaciones generales.";
+      document.getElementById("cJurisdiction").textContent =
+        extractMatch(text, /([^\n\.]*\b(jurisdicción|tribunales|leyes aplicables|junta|centro de conciliación)\b[^\n\.]*)/i) || "No especificado.";
+
+      const scheduleMatches = text.match(/([^\n\.]*\b(\d{1,2}:\d{2}|lunes a viernes|horario nocturno|jornada)\b[^\n\.]*)/gi);
+      if (scheduleMatches && scheduleMatches.length > 0) {
+        document.getElementById("scheduleBox").innerHTML = `
+          <ul style="padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+            ${scheduleMatches.slice(0, 5).map(m => `<li>${escapeHtml(m.trim())}</li>`).join("")}
+          </ul>`;
+      } else {
+        document.getElementById("scheduleBox").innerHTML =
+          `<p style="color:var(--slate-400);">Sin horarios o jornadas registradas.</p>`;
+      }
+
+      const words = text.trim().split(/\s+/).filter(Boolean).length;
+      document.getElementById("summaryBox").innerHTML = `
+        <p>Instrumento <strong>${escapeHtml(currentDocumentName)}</strong> (${words.toLocaleString()} palabras). Se registraron <strong>${detectedRisks.length} observación(es)</strong> relevantes para revisión jurídica.</p>
+      `;
+    }
+
+    function runLawComparison() {
+      const t = currentDocumentText;
+      lawComparisons = [];
+
+      if (/renuncia|renunciando|eximido|ninguna responsabilidad|pena convencional|100%/i.test(t)) {
+        lawComparisons.push({
+          topic: "Irrenunciabilidad de derechos y limitación de responsabilidad",
+          cite: "CPEUM Art. 123 Apartado A · LFT Arts. 5 y 33",
+          statusClass: "law-status-high",
+          statusLabel: "Observación alta",
+          detail: "En el derecho laboral mexicano, es nula la renuncia a derechos o prerrogativas de las personas trabajadoras (LFT Art. 5, Fracc. XIII y Art. 33; CPEUM Art. 123, Apartado A, Fracc. XXVII). Si el clausulado encubre o regula una relación laboral, las renuncias o exoneraciones contrarias a la ley carecen de eficacia frente a derechos mínimos."
+        });
+      }
+
+      if (/unilateralmente|sin previo aviso|modificar.*tarifas|reducir.*salario|cambio de horario/i.test(t)) {
+        lawComparisons.push({
+          topic: "Modificación de condiciones o percepciones",
+          cite: "CPEUM Art. 123 · LFT Art. 57",
+          statusClass: "law-status-high",
+          statusLabel: "Observación alta",
+          detail: "En materia laboral, las condiciones de trabajo y la remuneración no quedan sujetas al arbitrio unilateral sin cauce legal; su modificación debe observar las garantías constitucionales y los supuestos/procedimientos de la LFT (como el Art. 57)."
+        });
+      }
+
+      if (/horario|jornada|\d{1,2}:\d{2}|nocturno|sábados|domingos|descanso|horas extra/i.test(t)) {
+        lawComparisons.push({
+          topic: "Duración de la jornada, horarios y descansos",
+          cite: "CPEUM Art. 123 Apartado A (Fracc. I–IV) · LFT Arts. 58–69",
+          statusClass: "law-status-med",
+          statusLabel: "Cotejo normativo",
+          detail: "El Art. 123 constitucional y la LFT establecen límites de jornada (diurna, nocturna y mixta), reglas sobre tiempo extraordinario y el derecho al descanso semanal obligatorio, además de exigir revisar reformas laborales aplicables al caso."
+        });
+      }
+
+      if (/subcontratar|subcontratación|ceder|prestación de servicios|independiente/i.test(t)) {
+        lawComparisons.push({
+          topic: "Primacía de la realidad, subordinación y subcontratación",
+          cite: "CPEUM Art. 123 Apartado A · LFT Arts. 5, 12 y 20",
+          statusClass: "law-status-med",
+          statusLabel: "Cotejo normativo",
+          detail: "Cuando concurren subordinación y dependencia, la naturaleza laboral prevalece sobre la denominación formal del contrato. Asimismo, la subcontratación y la intermediación están sujetas a restricciones legales de orden público."
+        });
+      }
+
+      lawComparisons.push({
+        topic: "Principio de trabajo digno y orden público laboral",
+        cite: "CPEUM Art. 123 · LFT Arts. 2 y 3",
+        statusClass: "law-status-info",
+        statusLabel: "Marco general",
+        detail: "Las disposiciones laborales en México son de orden público y establecen condiciones mínimas bajo el mandato constitucional de trabajo digno y socialmente útil."
+      });
+
+      renderLawComparison();
+    }
+
+    function renderLawComparison() {
+      const container = document.getElementById("lawComparisonList");
+      document.getElementById("lawMatchBadge").textContent = `${lawComparisons.length} puntos`;
+
+      container.innerHTML = lawComparisons.map(item => `
+        <div class="law-card">
+          <div class="law-card-top">
+            <div class="law-topic">${escapeHtml(item.topic)}</div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span class="law-cite">${escapeHtml(item.cite)}</span>
+              <span class="${item.statusClass}">${escapeHtml(item.statusLabel)}</span>
+            </div>
+          </div>
+          <div class="law-body">${escapeHtml(item.detail)}</div>
+        </div>
+      `).join("");
+    }
+
+    function extractSnippet(text, regex) {
+      const match = text.match(regex);
+      if (!match) return "";
+      const start = Math.max(0, match.index - 20);
+      const end = Math.min(text.length, match.index + 85);
+      return "..." + text.substring(start, end).replace(/\s+/g, " ").trim() + "...";
+    }
+
+    function extractMatch(text, regex) {
+      const m = text.match(regex);
+      return m ? m[0].replace(/\s+/g, " ").trim() : null;
+    }
+
+    function renderRisks() {
+      const container = document.getElementById("riskList");
+      closeCompare();
+      document.getElementById("riskCountBadge").textContent = `${detectedRisks.length} observaciones`;
+
+      if (detectedRisks.length === 0) {
+        container.innerHTML = `<p style="color:var(--risk-low-text); padding:10px; font-size:0.88rem;">Sin observaciones críticas identificadas en el análisis preliminar.</p>`;
+        return;
+      }
+
+      container.innerHTML = detectedRisks.map((r, i) => `
+        <div class="risk-item ${r.level} risk-link" role="button" tabindex="0" aria-label="Ver «${escapeHtml(r.title)}» en el contrato y compararla con la ley" onclick="openRiskInContract(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRiskInContract(${i});}">
+          <div class="risk-header">${escapeHtml(r.title)}</div>
+          <div style="font-size:0.84rem;">${escapeHtml(r.desc)}</div>
+          ${r.snippet ? `<div class="risk-snippet">${escapeHtml(r.snippet)}</div>` : ""}
+          <div class="risk-go">Ver en el contrato y comparar con la ley</div>
+        </div>
+      `).join("");
+    }
+
+    function useQuickPrompt(text) {
+      document.getElementById("chatInput").value = text;
+      sendChatMessage();
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById("chatInput");
+      const query = input.value.trim();
+      if (!query) return;
+
+      if (!currentDocumentText) {
+        showToast("Adjunte un documento o cargue la muestra primero");
+        return;
+      }
+
+      appendMessage(query, "user");
+      input.value = "";
+
+      if (userApiKey) {
+        try {
+          const ans = await fetchGeminiAnswer(query);
+          appendMessage(ans.text, "ai", ans.citation);
+          return;
+        } catch {}
+      }
+      fallbackOptimizedRAG(query);
+    }
+
+    function fallbackOptimizedRAG(query) {
+      const q = query.toLowerCase();
+      let lawNote = "";
+
+      if (q.includes("lft") || q.includes("constitución") || q.includes("constitucion") || q.includes("ley") || q.includes("horario") || q.includes("jornada")) {
+        lawNote = "<br><br>⚖️ <em>Referencia orientativa:</em> Cotejar con <strong>CPEUM Art. 123 Apartado A</strong> y <strong>LFT</strong> en materia de jornada, descanso y derechos mínimos.";
+      } else if (q.includes("penaliz") || q.includes("multa") || q.includes("renuncia") || q.includes("responsabilidad") || q.includes("modificar")) {
+        lawNote = "<br><br>⚖️ <em>Referencia orientativa:</em> Revisar frente a <strong>CPEUM Art. 123</strong> y <strong>LFT Arts. 5, 33 y 57</strong> si media relación laboral.";
+      }
+
+      const paragraphs = currentDocumentText.split(/\n\s*\n/).filter(p => p.trim().length > 15);
+      const keywords = q.split(/\W+/).filter(w => w.length > 3);
+
+      let bestPara = null;
+      let bestScore = 0;
+
+      for (const p of paragraphs) {
+        const lp = p.toLowerCase();
+        const score = keywords.reduce((acc, kw) => acc + (lp.includes(kw) ? 1 : 0), 0);
+        if (score > bestScore) {
+          bestScore = score;
+          bestPara = p.trim();
+        }
+      }
+
+      if (bestPara && bestScore > 0) {
+        const clean = bestPara.replace(/\s+/g, " ");
+        appendMessage(
+          `<strong>Pasaje localizado en ${escapeHtml(currentDocumentName)}:</strong><br>${escapeHtml(clean.slice(0, 320))}${clean.length > 320 ? "..." : ""}${lawNote}`,
+          "ai",
+          clean.slice(0, 105) + "..."
+        );
+      } else {
+        appendMessage(
+          `No se localizó un pasaje directo para esa consulta en el instrumento activo.${lawNote || " Intente con otros términos o consulte la pestaña <strong>LFT y Constitución (CPEUM)</strong>."}`,
+          "ai",
+          ""
+        );
+      }
+    }
+
+    function appendMessage(htmlText, sender, citation = "") {
+      const box = document.getElementById("chatMessages");
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `message message-${sender}`;
+      msgDiv.innerHTML = htmlText;
+
+      if (citation) {
+        const citDiv = document.createElement("div");
+        citDiv.className = "citation";
+        citDiv.textContent = `Fuente: "${citation}"`;
+        msgDiv.appendChild(citDiv);
+      }
+
+      box.appendChild(msgDiv);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function fetchGeminiAnswer(query) {
+      const contextSlice = currentDocumentText.slice(0, 22000);
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(userApiKey)}`;
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `Actúa como asistente de un despacho jurídico. Responde con precisión, claridad y tono formal basándote en el documento "${currentDocumentName}" y contrastando cuando aplique con la Ley Federal del Trabajo (LFT) y la Constitución Política de los Estados Unidos Mexicanos (CPEUM). Señala que es orientación y no asesoría jurídica formal.\n\nDocumento:\n${contextSlice}\n\nConsulta: ${query}`
+          }]
+        }]
+      };
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Sin respuesta.";
+      return { text: text.replace(/\n/g, "<br>"), citation: `${currentDocumentName} · LFT / CPEUM` };
+    }
+
+    function openConfigModal() {
+      document.getElementById("apiKeyInput").value = userApiKey;
+      document.getElementById("configModal").classList.add("open");
+    }
+    function closeConfigModal() { document.getElementById("configModal").classList.remove("open"); }
+    function saveApiKey() {
+      userApiKey = document.getElementById("apiKeyInput").value.trim();
+      safeSet(STORAGE_API_KEY, userApiKey);
+      closeConfigModal();
+      showToast(userApiKey ? "Clave API guardada" : "Modo local activo");
+    }
+    function generateReport() {
+      if (!currentDocumentText) {
+        showToast("Adjunte un documento primero para emitir el dictamen");
+        return;
+      }
+      window.print();
+    }
+
+
+
+    /* ===== Observaciones: ir al pasaje del contrato y compararlo con el mínimo legal ===== */
+    const RISK_LAW = {
+      unilateral: {
+        cite: "CPEUM Art. 123, Ap. A · LFT Arts. 31, 51 (fr. IV), 56 y 57",
+        min: "Las condiciones de trabajo nunca pueden ser inferiores a las fijadas en la Ley (Art. 56), y los contratos obligan a lo pactado y a lo conforme a las normas de trabajo, la buena fe y la equidad (Art. 31). Modificarlas no es decisión de una sola parte: se solicita al Tribunal y exige causa justificada, como salario no remunerador, jornada excesiva o circunstancias económicas (Art. 57). Reducir el salario da al trabajador causa de rescisión sin responsabilidad (Art. 51, fr. IV).",
+        gap: "Cambiar tarifas o condiciones sin aviso ni causa no cumple ese mínimo cuando el instrumento regula una relación laboral. Mínimo a exigir: aviso previo por escrito, causa identificable y acuerdo de ambas partes o resolución del Tribunal."
+      },
+      penalty: {
+        cite: "CPEUM Art. 123, Ap. A, fr. XXVII · LFT Arts. 5, 32, 40 y 107",
+        min: "Es nula la estipulación que implique renuncia a derechos del trabajador, aunque conste en el contrato (CPEUM Art. 123, Ap. A, fr. XXVII, inciso h; LFT Art. 5, fr. XIII), y en su lugar rige la Ley. El incumplimiento del trabajador solo da lugar a responsabilidad civil, sin coacción sobre su persona (Art. 32). Está prohibida la imposición de multas a los trabajadores, cualquiera que sea su causa o concepto (Art. 107), y los trabajadores no están obligados a prestar servicios por más de un año (Art. 40).",
+        gap: "Una pena por terminar anticipadamente, o una renovación automática por el mismo plazo, excede ese mínimo si recae sobre una persona trabajadora. Mínimo a exigir: sin penas por terminar la relación, renovación solo con consentimiento expreso y respeto a lo ya devengado."
+      },
+      liability: {
+        cite: "CPEUM Art. 123, Ap. A, fr. XXVII · LFT Arts. 5, 33 y 99",
+        min: "No producen efecto las cláusulas que impliquen renuncia a derechos o prerrogativas de las normas de trabajo (Art. 5, fr. XIII), ni a salarios devengados, indemnizaciones y prestaciones derivadas de los servicios (Art. 33). El derecho a percibir el salario es irrenunciable (Art. 99). La Constitución declara nulas las estipulaciones que renuncien a indemnizaciones por accidentes o enfermedades de trabajo o por perjuicios derivados del incumplimiento del contrato (Art. 123, Ap. A, fr. XXVII, inciso g).",
+        gap: "Eximir de toda responsabilidad, incluso por negligencia inexcusable, no puede restar efecto a esos derechos mínimos. Mínimo a exigir: limitar solo daños indirectos y excluir de la limitación la negligencia inexcusable, el dolo y las obligaciones de ley."
+      },
+      subcontract: {
+        cite: "LFT Arts. 5 (fr. XIV), 12 a 15 y 20",
+        min: "Está prohibida la subcontratación de personal. Solo se permite la de servicios u obras especializadas que no formen parte del objeto social ni de la actividad económica preponderante de la beneficiaria, con contratista inscrita en el padrón de la STPS (Arts. 12, 13 y 15). Debe constar por escrito, con el objeto y el número aproximado de trabajadores, y quien subcontrata responde solidariamente si la contratista incumple (Art. 14). Si hay subordinación, existe relación de trabajo cualquiera que sea el acto que la origine (Art. 20), y es nulo encubrirla con actos jurídicos simulados (Art. 5, fr. XIV).",
+        gap: "Ceder o subcontratar sin aviso ni consentimiento deja sin control quién presta el servicio y quién responde. Mínimo a exigir: contrato escrito con objeto y número de trabajadores, notificación previa, consentimiento por escrito y verificar el registro de la contratista ante la STPS."
+      }
+    };
+    let activeRiskIdx = -1;
+
+    function locateClause(text, rxs) {
+      for (const rx of rxs) {
+        const m = rx.exec(text);
+        if (!m) continue;
+        let s = text.lastIndexOf("\n", m.index) + 1;
+        let e = text.indexOf("\n", m.index + m[0].length);
+        if (e < 0) e = text.length;
+        if (e - s > 700) { s = Math.max(s, m.index - 260); e = Math.min(e, m.index + m[0].length + 340); }
+        return { s, e };
+      }
+      return null;
+    }
+
+    function openRiskInContract(i) {
+      const r = detectedRisks[i];
+      if (!r) return;
+      activeRiskIdx = i;
+      switchTab("tab-viewer", document.querySelector('[data-tab="tab-viewer"]'));
+      const t = currentDocumentText;
+      const viewer = document.getElementById("docViewerText");
+      const loc = locateClause(t, r.rx || []);
+      let clause = "";
+      if (loc) {
+        clause = t.slice(loc.s, loc.e);
+        viewer.innerHTML = escapeHtml(t.slice(0, loc.s)) + '<mark id="clauseMark" class="clause-mark ' + (r.level === "risk-high" ? "hi" : "md") + '">' + escapeHtml(clause) + "</mark>" + escapeHtml(t.slice(loc.e));
+      } else {
+        viewer.textContent = t;
+      }
+      renderCompare(r, i, clause.replace(/\s+/g, " ").trim() || r.snippet || "");
+      const mark = document.getElementById("clauseMark");
+      if (mark) viewer.scrollTo({ top: Math.max(0, mark.offsetTop - viewer.clientHeight / 2 + mark.offsetHeight / 2), behavior: "smooth" });
+    }
+
+    function renderCompare(r, i, clauseText) {
+      const law = RISK_LAW[r.kind];
+      if (!law) return;
+      const hi = r.level === "risk-high";
+      const cut = clauseText.length > 420 ? clauseText.slice(0, 420).trim() + "…" : clauseText;
+      document.getElementById("compareBox").innerHTML =
+        '<div class="cmp-head"><div><span class="cmp-level ' + (hi ? "hi" : "md") + '">' + (hi ? "Observación alta" : "Observación moderada") + '</span><div class="cmp-title">' + escapeHtml(r.title) + '</div></div><button type="button" class="cmp-x" aria-label="Cerrar comparación" onclick="closeCompare()">×</button></div>' +
+        '<div class="cmp-cols"><div class="cmp-col doc"><div class="cmp-label">Lo que dice el contrato</div><blockquote>' + escapeHtml(cut) + '</blockquote></div>' +
+        '<div class="cmp-col law"><div class="cmp-label">Mínimo conforme a la ley</div><span class="cmp-cite">' + escapeHtml(law.cite) + '</span><p>' + escapeHtml(law.min) + '</p></div></div>' +
+        '<div class="cmp-gap"><strong>Frente al mínimo</strong>' + escapeHtml(law.gap) + '</div>' +
+        '<div class="cmp-foot"><div class="cmp-nav"><button type="button" class="btn btn-ghost btn-sm" onclick="stepRisk(-1)">Anterior</button><span>' + (i + 1) + " de " + detectedRisks.length + '</span><button type="button" class="btn btn-ghost btn-sm" onclick="stepRisk(1)">Siguiente</button></div><button type="button" class="btn btn-ghost btn-sm" onclick="backToRisks()">Volver al dictamen</button></div>' +
+        '<p class="cmp-note">Referencia orientativa con base en el texto vigente de la LFT (última reforma DOF 14-05-2026). Si el instrumento es civil o mercantil sin subordinación laboral, la aplicabilidad laboral debe valorarse en cada caso.</p>';
+      document.getElementById("compareBox").classList.add("open");
+      document.getElementById("viewerSplit").classList.add("has-cmp");
+    }
+
+    function stepRisk(d) {
+      const n = detectedRisks.length;
+      if (n) openRiskInContract((activeRiskIdx + d + n) % n);
+    }
+
+    function backToRisks() {
+      switchTab("tab-dashboard", document.querySelector('[data-tab="tab-dashboard"]'));
+      const el = document.querySelectorAll("#riskList .risk-item")[activeRiskIdx];
+      if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+
+    function closeCompare() {
+      activeRiskIdx = -1;
+      const box = document.getElementById("compareBox");
+      if (!box) return;
+      box.classList.remove("open");
+      box.innerHTML = "";
+      document.getElementById("viewerSplit").classList.remove("has-cmp");
+      if (document.getElementById("clauseMark")) document.getElementById("docViewerText").textContent = currentDocumentText;
+    }
+
+    /* ===== Firebase: sesión y expediente en la nube ===== */
+    async function cloudAuthSubmit() {
+      const errBox = document.getElementById("authError");
+      const name = document.getElementById("authName").value.trim();
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("authPassword").value;
+      if (!email || !pass) {
+        errBox.textContent = "Ingrese correo y contraseña.";
+        errBox.style.display = "block";
+        return;
+      }
+      const btn = document.getElementById("authSubmitBtn");
+      btn.disabled = true;
+      try {
+        if (authMode === "register") await AuditCloud.signUp(email, pass, name);
+        else await AuditCloud.signIn(email, pass);
+      } catch (err) {
+        errBox.textContent = AuditCloud.errorText(err);
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function cloudAuthChanged(user) {
+      if (!user) { if (currentUser) cloudSessionEnded(); return; }
+      const name = user.displayName || (user.email || "").split("@")[0];
+      if (currentUser && currentUser.id === user.uid) {
+        currentUser.name = name;
+        document.getElementById("sessionBadgeText").textContent = `Expediente: ${name}`;
+        return;
+      }
+      const fromLogin = document.getElementById("authModal").classList.contains("open");
+      currentUser = { id: user.uid, name, email: user.email };
+      document.getElementById("sessionBadgeText").textContent = `Expediente: ${name}`;
+      document.getElementById("btnAccountToggle").textContent = "Cerrar sesión";
+      document.getElementById("vaultHint").textContent = "Instrumentos en su cuenta:";
+      document.getElementById("vaultList").style.display = "flex";
+      closeAuthModal();
+      userFiles = [];
+      document.getElementById("vaultList").innerHTML = `<p style="font-size:0.75rem; color:var(--slate-400); padding:6px;">Cargando su expediente…</p>`;
+      try {
+        userFiles = await AuditCloud.listDocs();
+      } catch (err) {
+        showToast(AuditCloud.errorText(err));
+      }
+      if (!currentUser || currentUser.id !== user.uid) return;
+      if (currentDocumentText && currentDocumentName) saveToUserVaultIfLoggedIn(currentDocumentName, currentDocumentText, false);
+      else renderVaultList();
+      if (fromLogin) showToast(`Sesión iniciada · ${name}`);
+    }
+
+    function cloudSessionEnded() {
+      currentUser = null;
+      userFiles = [];
+      activeFileId = null;
+      document.getElementById("sessionBadgeText").textContent = "Consulta libre";
+      document.getElementById("btnAccountToggle").textContent = "Acceso / Cuenta";
+      document.getElementById("vaultHint").textContent = "Inicie sesión arriba para resguardar instrumentos en su cuenta.";
+      document.getElementById("vaultList").style.display = "none";
+      document.getElementById("vaultCount").textContent = "0";
+      showToast("Sesión cerrada");
+    }
+
+    async function cloudSaveEntry(entry) {
+      try {
+        const cut = await AuditCloud.saveDoc(entry);
+        if (cut) showToast("Guardado recortado: el texto excede el límite de 1 MB por documento");
+      } catch (err) {
+        userFiles = userFiles.filter(x => x.id !== entry.id);
+        renderVaultList();
+        showToast(AuditCloud.errorText(err));
+      }
+    }
+
+    /* ===== Landing: navegación entre vistas, menú y revelado al desplazar ===== */
+    function enterApp(sample) {
+      document.body.classList.add("in-app");
+      window.scrollTo(0, 0);
+      if (sample) { loadSampleContract(); setTimeout(analyzeDocument, 50); }
+    }
+    function showLanding() {
+      document.body.classList.remove("in-app");
+      window.scrollTo(0, 0);
+    }
+    function lpMenu(force) {
+      const nav = document.getElementById("lpNav");
+      const open = typeof force === "boolean" ? force : !nav.classList.contains("open");
+      nav.classList.toggle("open", open);
+      document.getElementById("lpBurger").setAttribute("aria-expanded", open);
+    }
+    document.querySelectorAll("#lpLinks a, #lpLinks button").forEach(el => el.addEventListener("click", () => lpMenu(false)));
+    (function () {
+      const els = document.querySelectorAll(".rv");
+      if (!("IntersectionObserver" in window)) return;
+      document.documentElement.classList.add("js");
+      const io = new IntersectionObserver(entries => entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      }), { threshold: 0.15 });
+      els.forEach(el => io.observe(el));
+    })();
+    if (location.hash === "#app") enterApp();
+
+    ensureDemoUser();
+  </script>
+
+  <script type="module">
+    /* ===== Firebase (Authentication + Firestore) =====
+       1) Cree un proyecto en https://console.firebase.google.com y agregue una app Web.
+       2) Pegue abajo la configuración que Firebase le muestra.
+       3) Active Authentication > Correo y contraseña, y cree una base de datos Firestore.
+       Mientras los valores empiecen con "TU_", la app sigue funcionando en modo local. */
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "TU_PROYECTO.firebaseapp.com",
+      projectId: "TU_PROJECT_ID",
+      appId: "TU_APP_ID"
+    };
+
+    const configured = !String(firebaseConfig.apiKey).startsWith("TU_") && !String(firebaseConfig.projectId).startsWith("TU_");
+    if (configured) {
+      try {
+        const V = "10.14.1";
+        const base = "https://www.gstatic.com/firebasejs/" + V + "/";
+        const [{ initializeApp }, A, F] = await Promise.all([
+          import(base + "firebase-app.js"),
+          import(base + "firebase-auth.js"),
+          import(base + "firebase-firestore.js")
+        ]);
+        const app = initializeApp(firebaseConfig);
+        const auth = A.getAuth(app);
+        const db = F.getFirestore(app);
+        const uid = () => { if (!auth.currentUser) throw { code: "auth/no-user" }; return auth.currentUser.uid; };
+        const meta = (u, id) => F.doc(db, "users", u, "contracts", id);
+        const body = (u, id) => F.doc(db, "users", u, "contractTexts", id);
+
+        const MESSAGES = {
+          "auth/invalid-credential": "Correo o contraseña incorrectos.",
+          "auth/wrong-password": "Correo o contraseña incorrectos.",
+          "auth/user-not-found": "Correo o contraseña incorrectos.",
+          "auth/email-already-in-use": "Ese correo ya está registrado.",
+          "auth/weak-password": "La contraseña debe tener al menos 6 caracteres.",
+          "auth/invalid-email": "El correo no es válido.",
+          "auth/too-many-requests": "Demasiados intentos. Intente de nuevo en unos minutos.",
+          "auth/network-request-failed": "Sin conexión con Firebase.",
+          "auth/operation-not-allowed": "Falta activar el acceso con correo y contraseña en Firebase.",
+          "auth/unauthorized-domain": "Este dominio no está autorizado en Firebase Authentication.",
+          "permission-denied": "Firestore rechazó la operación: revise las reglas de seguridad.",
+          "unavailable": "Sin conexión con Firebase."
+        };
+
+        window.AuditCloud = {
+          async signUp(email, pass, name) {
+            const c = await A.createUserWithEmailAndPassword(auth, email, pass);
+            if (name) {
+              await A.updateProfile(c.user, { displayName: name });
+              if (window.cloudAuthChanged) window.cloudAuthChanged(auth.currentUser);
+            }
+          },
+          signIn: (email, pass) => A.signInWithEmailAndPassword(auth, email, pass),
+          signOut: () => A.signOut(auth),
+          async listDocs() {
+            const q = F.query(F.collection(db, "users", uid(), "contracts"), F.orderBy("createdAt", "desc"));
+            const snap = await F.getDocs(q);
+            return snap.docs.map(d => { const x = d.data(); return { id: d.id, name: x.name, words: x.words, date: x.date }; });
+          },
+          async saveDoc(e) {
+            const u = uid();
+            let t = e.text, cut = false;
+            const enc = new TextEncoder();
+            while (enc.encode(t).length > 1000000) { t = t.slice(0, Math.floor(t.length * 0.9)); cut = true; }
+            const b = F.writeBatch(db);
+            b.set(meta(u, e.id), { name: e.name, words: e.words, date: e.date, truncated: cut, createdAt: F.serverTimestamp() });
+            b.set(body(u, e.id), { text: t });
+            await b.commit();
+            return cut;
+          },
+          async getText(id) {
+            const snap = await F.getDoc(body(uid(), id));
+            return snap.exists() ? snap.data().text : "";
+          },
+          async deleteDoc(id) {
+            const u = uid();
+            const b = F.writeBatch(db);
+            b.delete(meta(u, id));
+            b.delete(body(u, id));
+            await b.commit();
+          },
+          errorText: err => MESSAGES[err && err.code] || "No fue posible completar la operación. Intente de nuevo."
+        };
+
+        document.body.classList.add("cloud");
+        document.getElementById("authEmail").placeholder = "correo@ejemplo.com";
+        document.getElementById("authPassword").placeholder = "Mínimo 6 caracteres";
+        A.onAuthStateChanged(auth, u => { if (window.cloudAuthChanged) window.cloudAuthChanged(u); });
+      } catch (err) {
+        console.warn("Firebase no está disponible; la app usa el modo local.", err);
+      }
+    }
+  </script>
+</body>
+</html>
